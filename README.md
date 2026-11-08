@@ -53,7 +53,7 @@ python scripts/deck.py build decks/topic.py        # live deck  -> out/Topic/  (
 python scripts/deck.py serve                       # prints http://localhost:8765/Topic/
 ```
 
-Keys in the live deck: → or Space next, ← back, F full screen, B black, Shift+P presenter window.
+Keys in the live deck: →, Space or left click next, ← back, F full screen, B black, Shift+P presenter window.
 
 To install it as a skill, put this folder (or a link to it) at `~/.claude/skills/manim-swe-slides`.
 `SKILL.md` is the entry point; `references/` holds the details.

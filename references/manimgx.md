@@ -33,6 +33,9 @@ file lists only what decks run into. Checked against manimgx 0.1.1.
   - Variable fonts work, including bold.
   - Contextual alternates (`calt`) aren't turned off by `disable_ligatures=True`; Typst needs
     `typst_preamble="#set text(features: (calt: 0))"`. The shipped Iosevka has neither feature.
+- **TransformFromCopy in a LaggedStart:** the targets of animations that haven't started yet are
+  already on screen at their final places. Use `ReplacementTransform(src.copy(), target)`, which
+  shows each target only as its copy arrives.
 - **TransformMatchingShapes:** `fade_transform_mismatches=True` raises a `zip()` ValueError in
   0.1.1. Use the default, which fades mismatches out and in.
 - **Code:**

@@ -72,8 +72,9 @@ deck file only needs `from slidekit import *`.
 6. **Build and present.**
    - `python scripts/deck.py build decks/topic.py` writes the live deck to `out/Topic/`.
    - `python scripts/deck.py serve` prints its URL. Open it in Chrome or Edge 113+.
-   - Keys: → or Space next, ← back, F full screen, B black, Shift+P presenter window with notes and
-     timer, digits then Enter to jump. `#7` in the URL opens slide 7.
+   - Keys: →, Space or left click next, ← back, F full screen, B black, Shift+P presenter window
+     with notes and timer, digits then Enter to jump. `#7` in the URL opens slide 7. Nothing
+     advances on its own.
    - Add `--video` (and `--pdf`) for an MP4 player page and a handout, as the offline fallback. See
      `references/player.md`.
 7. **Keep the project clean.** Everything generated lives under `out/<Scene>/`, and `check`

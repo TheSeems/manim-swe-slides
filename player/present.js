@@ -1,5 +1,5 @@
 // Slides over <manimgx-player>: plays a section, stops on the first frame of the next one, and
-// waits. Keys as in `manimgx present`: → Space PageDown next, ← PageUp back, Home End, digits
+// waits; nothing advances without a key or click. Left click or → Space PageDown next, ← PageUp back, Home End, digits
 // then Enter, F full screen, B black, Shift+P presenter window (notes, next slide, timer).
 // URL options: ?hud (status line), ?controls (the player's own controls), #12 (start on slide 12).
 
@@ -146,4 +146,15 @@ function key(e) {
   e.stopPropagation();
 }
 window.addEventListener("keydown", key, { capture: true });
+
+// Mouse: the player's canvas plays and pauses on its own pointerdown, which would run the film
+// past the slide stops. Take the click first: left click = next slide. ?controls leaves it alone.
+if (!params.has("controls")) {
+  window.addEventListener("pointerdown", (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    next();
+  }, { capture: true });
+}
 window.deck = { next, back, ready, deck };

@@ -26,7 +26,8 @@ The player itself is a video face: play and pause, a timeline, ±5 s keys. `pres
 slide layer on top:
 - it stops on the first frame of the next section, and handles `presentation.skip` and loop
   sections;
-- it uses the same keys as `manimgx present`;
+- it uses the same keys as `manimgx present`, and a left click is "next". Nothing advances on its
+  own: the player's own click-to-play is intercepted, since it would run past the slide stops;
 - **Shift+P** opens the presenter window (notes, next slide, timer);
 - `#N` in the URL opens slide N.
 

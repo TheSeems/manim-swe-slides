@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- A ManimGX deck presented live: the scene runs in Pyodide and ManimGX's <manimgx-player>
+     draws it with WebGPU at the canvas's own pixel size. Sections are slides.
+     Written by deck.py build next to deck.json and scene.py; serve the folder over http. -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Deck</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  /* letterbox: the largest 16:9 box that fits the window, centred (dvh: phones' toolbars) */
+  body { display: grid; place-items: center; height: 100dvh; }
+  #stage { position: relative; width: min(100vw, calc(100dvh * 16 / 9)); aspect-ratio: 16 / 9; overflow: hidden; }
+  /* The player draws its controls at the canvas's bottom while paused, and fits the film in the
+     canvas. A canvas --face taller at top and bottom puts the film exactly on #stage and the
+     controls below it, where #stage clips them. */
+  manimgx-player { --face: 120px; position: absolute; left: 0; top: calc(-1 * var(--face));
+                   width: 100%; height: calc(100% + 2 * var(--face)); aspect-ratio: auto; }
+  body.controls manimgx-player { --face: 0px; } /* ?controls: show the player's own face */
+  #black { position: fixed; inset: 0; background: #000; display: none; z-index: 2; }
+  #hud { position: fixed; left: 8px; bottom: 6px; color: #888; font: 12px system-ui; z-index: 3;
+         pointer-events: none; white-space: pre; }
+  #nogpu { display: none; color: #ccc; font: 18px system-ui; max-width: 36em; padding: 16px; line-height: 1.5; }
+  #nogpu a { color: #6cb6ff; }
+</style>
+<div id="stage"><manimgx-player id="player"></manimgx-player></div>
+<div id="nogpu"></div>
+<div id="black"></div>
+<div id="hud"></div>
+<script type="module" src="present.js"></script>

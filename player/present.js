@@ -1,7 +1,11 @@
 // Slides over <manimgx-player>: plays a section, stops on the first frame of the next one, and
 // waits; nothing advances without a key or click. Left click or → Space PageDown next, ← PageUp back, Home End, digits
 // then Enter, F full screen, B black, Shift+P presenter window (notes, next slide, timer).
-// URL options: ?hud (status line), ?controls (the player's own controls), #12 (start on slide 12).
+// URL options: ?hud (status line), ?controls (the player's own controls), #12 (open on slide 12, played).
+//
+// State: k is the section that plays on the next "next". Stopped at k, the screen shows the end of
+// slide k (1-based), i.e. the last frame of section k-1, so that is the slide the presenter view,
+// the HUD and the #hash name. While section k plays, it is slide k+1.
 
 const params = new URLSearchParams(location.search);
 const player = document.getElementById("player");
@@ -62,12 +66,15 @@ let k = 0, playing = false, typed = "";
 let presenter = null;
 const started = Date.now();
 
+// the 0-based index of the slide on screen
+const shown = () => (playing ? k : Math.max(0, k - 1));
+
 function ready(section) {
   k = Math.max(0, Math.min(section, s.length));
   playing = false;
   player.pause();
   player.currentTime = at(k);
-  history.replaceState(null, "", `#${Math.min(k, s.length - 1) + 1}`);
+  history.replaceState(null, "", k ? `#${k}` : location.pathname + location.search);
   sync();
 }
 function play(section) {
@@ -76,6 +83,7 @@ function play(section) {
   playing = true;
   if (Math.abs(player.currentTime - at(k)) > 0.5 / deck.fps) player.currentTime = at(k);
   player.play();
+  history.replaceState(null, "", `#${k + 1}`);
   sync();
 }
 function next() {
@@ -93,14 +101,14 @@ function back() { ready(playing ? k : k - 1); }
   }
   const made = player.duration;
   hud.textContent = params.has("hud")
-    ? `${Math.min(k + 1, s.length)}/${s.length} ${s[Math.min(k, s.length - 1)].name}  t=${player.currentTime.toFixed(2)}` +
+    ? `${shown() + 1}/${s.length} ${s[shown()].name}${playing ? " (playing)" : ""}  t=${player.currentTime.toFixed(2)}` +
       `  made ${Number.isNaN(made) ? "-" : made.toFixed(1)}/${total.toFixed(1)} s` +
       `  ${((performance.now() - t0) / 1000).toFixed(1)} s since start`
     : "";
   window.deckState = { k, playing, time: player.currentTime, made, total, elapsed: performance.now() - t0 };
   requestAnimationFrame(watch);
 })();
-ready(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+ready(parseInt(location.hash.slice(1), 10) || 0); // #N: stopped after slide N
 
 // ── presenter window: notes, this and the next slide's names, a timer
 function openPresenter() {
@@ -117,18 +125,20 @@ function openPresenter() {
 }
 function sync() {
   if (!presenter || presenter.closed) return;
-  const d = presenter.document, j = Math.min(k, s.length - 1);
+  const d = presenter.document, j = shown();
   const m = Math.floor((Date.now() - started) / 60000), sec = Math.floor((Date.now() - started) / 1000) % 60;
-  d.getElementById("bar").textContent = `${j + 1} / ${s.length}  ${s[j].name}   ${m}:${String(sec).padStart(2, "0")}`;
+  const where = playing || k ? `${j + 1} / ${s.length}  ${s[j].name}` : `0 / ${s.length}  not started`;
+  d.getElementById("bar").textContent = `${where}   ${m}:${String(sec).padStart(2, "0")}`;
   d.getElementById("notes").textContent = s[j].notes || "";
-  d.getElementById("next").textContent = s[j + 1] ? `next: ${s[j + 1].name}` : "last slide";
+  const upcoming = playing ? j + 1 : k; // the section the next click plays
+  d.getElementById("next").textContent = s[upcoming] ? `next: ${s[upcoming].name}` : "last slide";
 }
 setInterval(sync, 1000);
 
 // capture phase on window: runs before the player's own keys (Space, arrows, N/P…)
 function key(e) {
   if (/^[0-9]$/.test(e.key)) { typed += e.key; e.stopPropagation(); return; }
-  if (e.key === "Enter" && typed) { ready(Number(typed) - 1); typed = ""; e.stopPropagation(); return; }
+  if (e.key === "Enter" && typed) { ready(Number(typed)); typed = ""; e.stopPropagation(); return; }
   typed = "";
   switch (e.key) {
     case "ArrowRight": case "ArrowDown": case " ": case "PageDown": case "Enter": case "n": next(); break;

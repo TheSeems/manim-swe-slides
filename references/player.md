@@ -28,8 +28,9 @@ slide layer on top:
   sections;
 - it uses the same keys as `manimgx present`, and a left click is "next". Nothing advances on its
   own: the player's own click-to-play is intercepted, since it would run past the slide stops;
-- **Shift+P** opens the presenter window (notes, next slide, timer);
-- `#N` in the URL opens slide N.
+- **Shift+P** opens the presenter window: the notes for the slide on screen, the next slide's
+  name and a timer;
+- `#N` in the URL opens slide N, played to its end. The hash follows along as you present.
 
 It hides the player's own controls by making its canvas 120 px taller above and below, inside a
 clipping box. `?controls` shows them, and `?hud` shows a status line.

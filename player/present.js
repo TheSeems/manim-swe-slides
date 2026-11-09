@@ -1,5 +1,6 @@
 // Slides over <manimgx-player>: plays a section, stops on the first frame of the next one, and
-// waits; nothing advances without a key or click. Left click or → Space PageDown next, ← PageUp back, Home End, digits
+// waits; nothing advances without a key or click. Left click or → Space next step, PageDown to the
+// end of the slide, ← PageUp back, Home End, digits
 // then Enter, F full screen, B black, Shift+P presenter window (notes, next slide, timer).
 // URL options: ?hud (status line), ?controls (the player's own controls), #12 (open on slide 12, played).
 //
@@ -66,15 +67,43 @@ let k = 0, playing = false, typed = "";
 let presenter = null;
 const started = Date.now();
 
-// the 0-based index of the slide on screen
+// the 0-based index of the section on screen
 const shown = () => (playing ? k : Math.max(0, k - 1));
+
+// Sections are steps; consecutive sections "key", "key.2", "key.3" (Deck.step) form one slide.
+const baseName = (name) => name.split(".")[0];
+const slideOf = [], stepOf = [], firstOf = [], stepsIn = [];
+s.forEach((sec, i) => {
+  const isNew = i === 0 || baseName(sec.name) !== baseName(s[i - 1].name);
+  if (isNew) { firstOf.push(i); stepsIn.push(0); }
+  slideOf.push(firstOf.length - 1);
+  stepOf.push(++stepsIn[firstOf.length - 1]);
+});
+const nSlides = firstOf.length;
+const lastOf = (slide) => firstOf[slide] + stepsIn[slide] - 1;
+function label(j) {
+  const sl = slideOf[j];
+  return `${sl + 1} / ${nSlides}  ${baseName(s[j].name)}` + (stepsIn[sl] > 1 ? `  · step ${stepOf[j]}/${stepsIn[sl]}` : "");
+}
+// #N: slide N played to its end; #N.s: step s of slide N played to its end
+function hashFor(j) {
+  const sl = slideOf[j];
+  return stepOf[j] === stepsIn[sl] ? `#${sl + 1}` : `#${sl + 1}.${stepOf[j]}`;
+}
+function fromHash(h) {
+  const m = /^#(\d+)(?:\.(\d+))?$/.exec(h);
+  if (!m) return 0;
+  const sl = Math.min(Math.max(Number(m[1]), 1), nSlides) - 1;
+  const st = m[2] ? Math.min(Math.max(Number(m[2]), 1), stepsIn[sl]) : stepsIn[sl];
+  return firstOf[sl] + st; // stopped after that section
+}
 
 function ready(section) {
   k = Math.max(0, Math.min(section, s.length));
   playing = false;
   player.pause();
   player.currentTime = at(k);
-  history.replaceState(null, "", k ? `#${k}` : location.pathname + location.search);
+  history.replaceState(null, "", k ? hashFor(k - 1) : location.pathname + location.search);
   sync();
 }
 function play(section) {
@@ -83,7 +112,7 @@ function play(section) {
   playing = true;
   if (Math.abs(player.currentTime - at(k)) > 0.5 / deck.fps) player.currentTime = at(k);
   player.play();
-  history.replaceState(null, "", `#${k + 1}`);
+  history.replaceState(null, "", hashFor(k));
   sync();
 }
 function next() {
@@ -101,14 +130,14 @@ function back() { ready(playing ? k : k - 1); }
   }
   const made = player.duration;
   hud.textContent = params.has("hud")
-    ? `${shown() + 1}/${s.length} ${s[shown()].name}${playing ? " (playing)" : ""}  t=${player.currentTime.toFixed(2)}` +
+    ? `${label(shown())}${playing ? " (playing)" : ""}  t=${player.currentTime.toFixed(2)}` +
       `  made ${Number.isNaN(made) ? "-" : made.toFixed(1)}/${total.toFixed(1)} s` +
       `  ${((performance.now() - t0) / 1000).toFixed(1)} s since start`
     : "";
   window.deckState = { k, playing, time: player.currentTime, made, total, elapsed: performance.now() - t0 };
   requestAnimationFrame(watch);
 })();
-ready(parseInt(location.hash.slice(1), 10) || 0); // #N: stopped after slide N
+ready(fromHash(location.hash));
 
 // ── presenter window: notes, this and the next slide's names, a timer
 function openPresenter() {
@@ -127,24 +156,27 @@ function sync() {
   if (!presenter || presenter.closed) return;
   const d = presenter.document, j = shown();
   const m = Math.floor((Date.now() - started) / 60000), sec = Math.floor((Date.now() - started) / 1000) % 60;
-  const where = playing || k ? `${j + 1} / ${s.length}  ${s[j].name}` : `0 / ${s.length}  not started`;
+  const where = playing || k ? label(j) : `0 / ${nSlides}  not started`;
   d.getElementById("bar").textContent = `${where}   ${m}:${String(sec).padStart(2, "0")}`;
   d.getElementById("notes").textContent = s[j].notes || "";
   const upcoming = playing ? j + 1 : k; // the section the next click plays
-  d.getElementById("next").textContent = s[upcoming] ? `next: ${s[upcoming].name}` : "last slide";
+  d.getElementById("next").textContent = !s[upcoming] ? "last slide"
+    : slideOf[upcoming] === slideOf[j] && (playing || k) ? `next: step ${stepOf[upcoming]}/${stepsIn[slideOf[j]]}`
+    : `next: ${baseName(s[upcoming].name)}`;
 }
 setInterval(sync, 1000);
 
 // capture phase on window: runs before the player's own keys (Space, arrows, N/P…)
 function key(e) {
   if (/^[0-9]$/.test(e.key)) { typed += e.key; e.stopPropagation(); return; }
-  if (e.key === "Enter" && typed) { ready(Number(typed)); typed = ""; e.stopPropagation(); return; }
+  if (e.key === "Enter" && typed) { ready(fromHash(`#${typed}`)); typed = ""; e.stopPropagation(); return; }
   typed = "";
   switch (e.key) {
-    case "ArrowRight": case "ArrowDown": case " ": case "PageDown": case "Enter": case "n": next(); break;
+    case "ArrowRight": case "ArrowDown": case " ": case "Enter": case "n": next(); break;
     case "ArrowLeft": case "ArrowUp": case "PageUp": case "Backspace": case "p": back(); break;
     case "Home": ready(0); break;
     case "End": ready(s.length); break;
+    case "PageDown": ready(lastOf(slideOf[Math.min(k, s.length - 1)]) + 1); break; // rest of the slide at once
     case "f": case "F":
       document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
       break;

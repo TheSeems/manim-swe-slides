@@ -28,9 +28,12 @@ slide layer on top:
   sections;
 - it uses the same keys as `manimgx present`, and a left click is "next". Nothing advances on its
   own: the player's own click-to-play is intercepted, since it would run past the slide stops;
-- **Shift+P** opens the presenter window: the notes for the slide on screen, the next slide's
-  name and a timer;
-- `#N` in the URL opens slide N, played to its end. The hash follows along as you present.
+- sections named `key.2`, `key.3`, ... (from `self.step()`) are steps of slide `key`. → plays the
+  next step, PageDown jumps to the end of the slide, and the HUD reads "3 / 10 split · step 2/6";
+- **Shift+P** opens the presenter window: the notes for the slide on screen, what's next ("next:
+  step 3/6" inside a slide, the next slide's name at its last step) and a timer;
+- `#N` in the URL opens slide N, played to its end; `#N.s` opens it at step s. Typing `7.2` then
+  Enter jumps the same way. The hash follows along as you present.
 
 It hides the player's own controls by making its canvas 120 px taller above and below, inside a
 clipping box. `?controls` shows them, and `?hud` shows a status line.

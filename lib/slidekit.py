@@ -534,14 +534,28 @@ def _epicycle(z, n):
 # ------------------------------------------------------------------ the scene
 
 
+STEP_SEP = "."  # section "trace.3" is step 3 of slide "trace"; the player groups on it
+
+
 class Deck(Scene):
-    """A Scene whose sections are slides. NOTES maps a slide key to its speaker notes."""
+    """A Scene whose sections are slides. NOTES maps a slide key to its speaker notes.
+
+    self.slide(key) starts a slide; self.step() inside it adds a stop, so the next part waits
+    for the presenter's click. Each step is its own section ("key.2", "key.3", ...) carrying the
+    slide's notes; the player and presenter view count slides and show the step within one."""
 
     NOTES: dict[str, str] = {}
 
     def slide(self, key, notes=None):
+        assert STEP_SEP not in key, f"slide keys can't contain {STEP_SEP!r}: {key}"
         text = notes if notes is not None else self.NOTES.get(key, "")
-        self.next_section(key, notes=" ".join(dedent(text).split()))
+        self._key, self._step, self._notes = key, 1, " ".join(dedent(text).split())
+        self.next_section(key, notes=self._notes)
+
+    def step(self):
+        """Stop here until the next click: what follows plays as the slide's next step."""
+        self._step += 1
+        self.next_section(f"{self._key}{STEP_SEP}{self._step}", notes=self._notes)
 
     def clear(self, *keep, run_time=0.5, shift=None):
         """Fade out everything on screen except keep. shift=LEFT slides it out as it fades:

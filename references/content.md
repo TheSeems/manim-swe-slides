@@ -55,8 +55,17 @@ Use small inputs on screen (8 elements, 4 rows) and the measurement script for t
 
 ## Words
 
-If the `sepia` skill is installed, use it for the notes and on-slide text (route: technical
-articles). Without it, follow these rules:
+The words go through a sepia review before any `check` or `build` (SKILL.md, workflow step 4):
+route "technical articles", operation `refactor` (or `write`), the stage-1 report shown to the
+user and every finding fixed. That covers the notes and all on-slide text: headings, captions,
+labels, chips, table headers and code comments.
+
+Sepia doesn't check whether a slide's names are defined. Every variable, abbreviation or column
+header on a slide is explained on that slide or an earlier one before it appears; a trace table
+headed `high cur low` with nothing saying what those are fails the review.
+
+Sepia is the review; the rules below are what it should leave true, and the review to apply by
+hand, said to the user, when sepia isn't installed:
 
 - **Headings** state a claim, in sentence case: "B-trees find one row, zone maps skip blocks". Not
   "B-Trees vs. Zone Maps".

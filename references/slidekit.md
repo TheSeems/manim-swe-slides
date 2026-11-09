@@ -102,6 +102,10 @@ out at the unscaled size.
 `class Topic(Deck)` takes:
 - `NOTES = {key: "what the speaker says"}`;
 - `self.slide(key)`, which starts a section with that key's notes, whitespace collapsed;
+- `self.step()`, which stops there until the next click: what follows is the slide's next step.
+  It starts a section named `key.2`, `key.3`, ... (`STEP_SEP`), so slide keys can't contain a dot.
+  The player groups the steps into one slide for its counter, the presenter window and PageDown;
+  the notes stay the slide's;
 - `self.clear(*keep)`, which fades out everything else;
 - `self.swap(old, new)`, which cross-fades two texts.
 

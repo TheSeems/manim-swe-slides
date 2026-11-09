@@ -32,7 +32,8 @@ This skill adds:
   - animations replay the trace of a real implementation in the deck, not hand-placed steps;
   - every number comes from code that was run;
   - `inspect` must pass before a deck is done;
-  - narration is plain-spoken (optionally through the `sepia` skill).
+  - notes and on-slide text pass a mandatory `sepia` review before the deck is checked or built,
+    and every name on a slide is defined before it's used.
 - **Type:** IBM Plex Sans and Iosevka, with Iosevka subset so that `!=`, `->` and `<->` render as
   typed. Both are shipped to the browser so live and native renders match.
 - **A slide layer for the live player** (`player/`):
@@ -53,7 +54,8 @@ python scripts/deck.py build decks/topic.py        # live deck  -> out/Topic/  (
 python scripts/deck.py serve                       # prints http://localhost:8765/Topic/
 ```
 
-Keys in the live deck: →, Space or left click next, ← back, F full screen, B black, Shift+P presenter window.
+Keys in the live deck: →, Space or left click next step, PageDown end of slide, ← back, F full screen,
+B black, Shift+P presenter window. `self.step()` splits a slide into clicks.
 
 To install it as a skill, put this folder (or a link to it) at `~/.claude/skills/manim-swe-slides`.
 `SKILL.md` is the entry point; `references/` holds the details.

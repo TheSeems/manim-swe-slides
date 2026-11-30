@@ -49,7 +49,6 @@ deck file only needs `from slidekit import *`.
    not one long animation. Build from slidekit (see `references/slidekit.md`): `heading`, `body(..., grow=True)` and `caption` slots;
    `Cells`, `Tree`, `table`, `Sequence`, `hbars`, `code`, `chip`, `outline`. Give it motion with
    the slidekit helpers rather than plain fades:
-   - `self.fourier_write(title)`: epicycles draw the title, once per deck;
    - `Write` for subtitles;
    - `grow_tree`: nodes grow out of their parents, or upward out of their children;
    - `traverse`: a pulse runs down the edges a search follows;

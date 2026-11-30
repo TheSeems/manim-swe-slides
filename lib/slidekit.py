@@ -15,8 +15,8 @@ Latin, punctuation, arrows, maths and box drawing), both SIL OFL, shipped in lib
 Pyodide's filesystem first. use_fonts("Noto Sans", "DejaVu Sans Mono") switches to the
 fonts ManimGX bundles. A system font works natively but not in the live player.
 
-Motion (3Blue1Brown style, see the "motion" section): Write, fourier_write, grow_tree,
-traverse, morph, and Deck.clear(shift=LEFT) as a slide-out transition.
+Motion (3Blue1Brown style, see the "motion" section): Write, grow_tree, traverse,
+morph, and Deck.clear(shift=LEFT) as a slide-out transition.
 
     from slidekit import *
 
@@ -506,31 +506,6 @@ def morph(a, b, run_time=1.0):
     return TransformMatchingShapes(a, b, run_time=run_time)  # fade_transform_mismatches=True crashes in 0.1.1
 
 
-def _contours(mob, samples):
-    """Every closed outline in mob (one per glyph contour), sampled evenly as complex points."""
-    out = []
-    for part in mob.get_family():
-        if not len(part.points):
-            continue
-        for sp in part.get_subpaths():
-            if len(sp) < 4:
-                continue
-            v = VMobject()
-            v.set_points(sp)
-            pts = np.array([v.point_from_proportion(j / samples) for j in range(samples)])
-            out.append(pts[:, 0] + 1j * pts[:, 1])
-    return out
-
-
-def _epicycle(z, n):
-    """The n largest-wavelength Fourier terms of a closed path: (frequencies, coefficients)."""
-    m = len(z)
-    t = np.arange(m) / m
-    freqs = [0] + [f for k in range(1, n) for f in (k, -k)][: n - 1]
-    coefs = [np.mean(z * np.exp(-2j * np.pi * f * t)) for f in freqs]
-    return np.array(freqs), np.array(coefs)
-
-
 # ------------------------------------------------------------------ the scene
 
 
@@ -564,32 +539,6 @@ class Deck(Scene):
         if gone:
             kw = {"shift": shift * 1.5} if shift is not None else {}
             self.play(*[FadeOut(m, **kw) for m in gone], run_time=run_time)
-
-    def fourier_write(self, mob, terms=24, run_time=3.0, samples=160, color=None, arms=True):
-        """Draw mob's outline with spinning epicycles, one chain of `terms` rotating vectors per
-        glyph contour, each tip tracing its contour, then fade the real mob in. The
-        3Blue1Brown Fourier-series drawing, for a title or a symbol (keep it to one per deck:
-        it's the signature move, and every contour costs a little Python each frame)."""
-        color = color or BLUE
-        systems = [_epicycle(z, terms) for z in _contours(mob, samples)]
-        clock = ValueTracker(0)
-
-        def chain(freqs, coefs):
-            v = coefs * np.exp(2j * np.pi * freqs * clock.get_value())
-            pts = np.cumsum(v)
-            return np.array([[p.real, p.imag, 0.0] for p in pts])
-
-        drawn = VGroup()
-        for freqs, coefs in systems:
-            tip = (lambda f=freqs, c=coefs: chain(f, c)[-1])
-            drawn.add(TracedPath(tip, stroke_color=color, stroke_width=2.5))
-            if arms:
-                drawn.add(always_redraw(lambda f=freqs, c=coefs: VMobject().set_points_as_corners(chain(f, c))
-                                        .set_stroke(FG, 1, opacity=0.45)))
-        self.add(drawn)
-        self.play(clock.animate.set_value(1), run_time=run_time, rate_func=linear)
-        self.play(FadeIn(mob), FadeOut(drawn), run_time=0.6)
-        self.remove(drawn)
 
     def swap(self, old, new, run_time=0.6):
         """Replace one text with another. Transform between different strings looks

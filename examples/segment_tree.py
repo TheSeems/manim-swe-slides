@@ -147,7 +147,7 @@ class SegmentTree(Deck):
         # ---------------------------------------------------------- problem
         self.slide("problem")
         t = title("Range sums on an array that keeps changing", "segment trees")
-        self.fourier_write(t[0], terms=18, run_time=3)
+        self.play(FadeIn(t[0]))
         self.play(Write(t[1]))
         self.wait(0.5)
 

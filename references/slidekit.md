@@ -76,7 +76,6 @@ Prefer these to plain fades. They are what makes a deck look made rather than ge
 
 | Call | Use for |
 |---|---|
-| `self.fourier_write(mob, terms=18, run_time=3)` | Epicycles (rotating Fourier vectors) trace every glyph contour, then the solid text fades in. Use it for the title, once per deck. Each contour costs Python time per frame, which is about real time in the browser. |
 | `Write(text)` | Outlines drawn, then filled. Subtitles and short labels. |
 | `grow_tree(tree)` | Top-down: each node grows out of its parent's bottom and each edge is drawn from the parent. |
 | `grow_tree(tree, upward=True)` | Leaves first, then each parent grows out of its children: builds, bottom-up merges, B-tree splits. |

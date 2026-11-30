@@ -44,13 +44,9 @@ clipping box. `?controls` shows them, and `?hud` shows a status line.
   links to the video version if `build --video` made one.
 - **First load:** needs internet. Pyodide and ManimGX are about 26 MB from jsdelivr and PyPI, and
   the browser caches them. Cold start to the first frame was about 7–13 s on a desktop with an
-  NVIDIA GPU, and the whole 50 s example, with its epicycle title, was ready about 14 s after
-  opening.
+  NVIDIA GPU.
 - **Fonts:** only those in `lib/fonts` (shipped by `build`) and ManimGX's bundled ones (see
   `manimgx.md`). The fonts add about 2 MB to the first load.
-- **`fourier_write`:** its title computes at about real time in Pyodide, so the first slide can
-  stutter if it plays within a few seconds of opening. Wait for the HUD's "made" count (`?hud`) to
-  pass the title slide.
 - **Slide timing:** comes from `deck.json`, so rebuild after editing the deck.
 - **Versions:** the player and the Python wheel must be the same version. `deck.json` records it,
   and `present.js` imports that version.

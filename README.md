@@ -23,7 +23,6 @@ This skill adds:
   - `code` for highlighted code;
   - fixed slots for heading, body and caption.
 - **Motion:**
-  - an epicycle (Fourier) title write;
   - trees that grow out of their parents or up out of their children;
   - a pulse that runs down the edges a search follows;
   - equations whose glyphs fly into the substituted numbers;
